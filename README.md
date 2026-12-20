@@ -6,6 +6,8 @@ Turn a short video into printable pages, draw on the frames, then scan them back
 
 [Make sheets](https://slicky-0000.github.io/framepress/) · [Open scanner](https://slicky-0000.github.io/framepress/#scan) · [Older pages](#older-pages) · [Publish on GitHub Pages](#publish-on-github-pages)
 
+Browse the artwork by dragging, or use the arrow buttons. Click a print to enlarge it. With the gallery focused, use ← and → to move, Space to pause or play, Enter to enlarge, and Escape to close. The gallery starts paused if your device requests reduced motion.
+
 ## Start here
 
 1. On Windows, right-click the downloaded ZIP and choose **Extract All**. Open **index.html** in current desktop Chrome or Edge. If local files are blocked by your browser policy, use the published HTTPS site. On GitHub, use the Pages website instead of the source preview.

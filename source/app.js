@@ -1,3 +1,4 @@
+import "./gallery.js"
 import {geometry,printGuides,caption,upright,detect,mesh} from './registration.js'
 import {PDFDocument} from 'pdf-lib'
 import * as pdfjs from 'pdfjs-dist/build/pdf.mjs'

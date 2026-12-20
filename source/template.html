@@ -6,16 +6,31 @@
 <symbol id=focus viewBox="0 0 24 24"><path d="M2 8V3h6m8 0h6v5M2 16v5h6m8 0h6v-5M3 12h18"/></symbol>
 <symbol id=upload viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></symbol>
 </svg>
-<header><nav><a class=brand href="#top"><span><svg viewBox="0 0 32 32"><rect x="6" y="8" width="16" height="20" rx="1" transform="rotate(-12 14 18)"/><rect x="11" y="5" width="15" height="20" rx="1" fill="#e44320"/><path d="m16 10 6 5-6 4Z" fill="white" stroke="none"/></svg></span>Framepress</a>
-<button id=make>Print sheets</button><button id=scan>Scan &amp; rebuild</button><button id=help aria-label="How it works">?</button><button class=author id=author aria-label="Created by Josiah Uy"><img src="PORTRAIT_FILE" alt=""><span>Created by <b>Josiah Uy</b></span></button></nav></header>
-<main id=top>
-<div class=hero><div class=art></div><div class=copy>
-<h1>Video to paper <br>and <em>back.</em></h1>
-<p>Print your video frame by frame, draw on the sheets, then scan them to bring your edits to life.</p>
-<button class=primary id=start><svg><use href="#sheet"/></svg>Make contact sheets</button>
-</div></div>
+<header id=top><nav><a class=brand href="#top"><span><svg viewBox="0 0 32 32"><rect x="6" y="8" width="16" height="20" rx="1" transform="rotate(-12 14 18)"/><rect x="11" y="5" width="15" height="20" rx="1" fill="#e44320"/><path d="m16 10 6 5-6 4Z" fill="white" stroke="none"/></svg></span>Framepress</a>
+<div class=links><button id=make>Print sheets</button><button id=scan>Scan &amp; rebuild</button><button id=help>How it works</button></div>
+<button class=author id=author aria-label="Created by Josiah Uy"><img src="PORTRAIT_FILE" alt=""><span>Created by <b>Josiah Uy</b></span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></button></nav></header>
+<main>
+<div class=hero>
+<div class=copy>
+<div class=kicker><svg viewBox="0 0 24 24"><path d="M12 0v24M0 12h24M3 3l18 18M21 3 3 21"/></svg>Mixed media studio</div>
+<h1>Video to paper <em>and back.<svg viewBox="0 0 310 23" preserveAspectRatio="none"><path d="M4 19Q111 -2 304 9Q163 6 73 19"/></svg></em></h1>
+<p>Print video frames, draw on them by hand, then scan your sheets to bring each mark to life.</p>
+<div class=actions>
+<button class=primary id=start><svg><use href="#sheet"/></svg>Make print sheets</button>
+<button id=scanStart><svg><use href="#focus"/></svg>Scan &amp; rebuild</button>
+</div>
+</div>
+<div class=reel-wrap aria-label="Mixed media gallery" role=region>
+<div id=reel aria-label="Drag to browse artwork. Use left and right keys to move and Enter to enlarge." tabindex=0></div>
+<div class=controls>
+<button id=prev aria-label="Previous artwork"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button id=play aria-label="Pause gallery"><svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12"/></svg></button>
+<button id=next aria-label="Next artwork"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</div></div></div>
+<dialog id=lightbox><form method=dialog><button aria-label="Close artwork">×</button></form><div id=artwork role=img></div><div class=lightfoot><button id=leftArt aria-label="Previous print">←</button><strong id=artname></strong><button id=rightArt aria-label="Next print">→</button></div></dialog>
+<div class=studio><h2>Workspace</h2><span><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>Files stay on your device</span></div>
 <div class=panels>
-<section id=printing><div class=heading><span><svg><use href="#sheet"/></svg></span><div><h2>Make print sheets</h2><p>Extract stills into a printable PDF.</p></div></div>
+<section id=printing><div class=heading><span><svg><use href="#sheet"/></svg></span><div><h2>Print sheets</h2><p>Extract stills into a printable PDF.</p></div></div>
 <label class="btn drop"><svg><use href="#upload"/></svg><strong id=filename>Choose a video</strong><small>or drop a video file here</small><input type=file id=clip accept="video/*"></label><video id=vid controls playsinline muted hidden></video>
 <div class=row><label>Frames / second<input id=fps type=number min=1 max=24 value=6></label><label>Columns<select id=cols><option>2</option><option selected>3</option><option>4</option></select></label><label>Paper<select id=paper><option>A4</option><option>Letter</option></select></label></div>
 <label class=printLook>Print style<select id=look><option value=color>Full color</option><option value=mono>Black &amp; white</option><option value=trace>Light tracing guide</option></select></label>
@@ -28,7 +43,7 @@
 <section id=scanning><div class=heading><span><svg><use href="#focus"/></svg></span><div><h2>Scan &amp; rebuild</h2><p>Turn your finished pages back into a video.</p></div></div>
 <div id=library hidden><label for=saved>Saved projects</label><div class=row><select id=saved></select><button id=restore>Open project</button><button id=forget aria-label="Remove saved project" title="Remove saved project">×</button></div></div>
 <label class="btn drop"><svg><use href="#upload"/></svg><strong>Add page scans</strong><small>Drop images or PDFs here in any order</small><input type=file multiple id=files accept="image/*,application/pdf"></label>
-<div class=row><label class=btn>Take a photo<input id=camera type=file accept="image/*" capture=environment></label><button class=text id=phone hidden>Scan with your phone ↗</button></div>
+<div class=row><label class=btn><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>Take a photo<input id=camera type=file accept="image/*" capture=environment></label><button class=text id=phone hidden>Scan with your phone ↗</button></div>
 <dialog id=phoneDialog><form method=dialog><button aria-label=Close>×</button></form><h2>Open the scanner on your phone</h2><canvas id=phoneCode></canvas>Scan this QR with your phone camera. Files stay on the device you use. Transfer photos to your computer if you want to rebuild there.</dialog>
 <p>Capture the full page, including the QR code. Framepress rotates the scan and fits each frame to the nearby marks.</p>
 <details id=manual><summary>Manual setup · older sheets</summary><p>Choose these settings before adding pages. Add older pages in order. On each page, tap the four outer corners of the entire frame grid, including blank slots. Adjust gaps as a percentage of cell pitch.</p>
@@ -43,5 +58,5 @@
 <ol><li>Choose a video or try the sample. Generate sheets and download your PDF.</li><li>Print the full page and draw inside the frames. Keep the QR code and all solid and hollow squares clear.</li><li>Photograph each page upright. Add your photos or PDF under Scan &amp; rebuild.</li><li>Check the green frame outlines, confirm each grid and rebuild. Save the silent MP4 before closing the tab.</li></ol>
 <p>Use recent Chrome or Edge. Only PDFs you explicitly save remain in this browser. Keep a separate copy of your work.</p></dialog>
 <dialog id=about><form method=dialog><button aria-label=Close>×</button></form><img id=portrait alt="Josiah Uy"><small>Created by</small><h2>Josiah Uy</h2><p>Framepress is a mixed-media animation studio for turning videos into paper, ink, and motion.</p><a class=btn href="https://github.com/slicky-0000/framepress" target=_blank rel=noopener>Framepress on GitHub ↗</a></dialog>
-<footer><button class=text id=credit>Created by Josiah Uy</button><button class=text id=guideLink>How it works</button> <span>Files stay on your device</span></footer></main>
+<footer><button class=text id=credit>Created by Josiah Uy</button><button class=text id=guideLink>How it works</button> <span>Framepress · 1.3</span></footer></main>
 <script>/*APP*/</script></html>
