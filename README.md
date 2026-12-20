@@ -20,18 +20,27 @@ After generating a PDF, choose **Save on this device**. The PDF and its thumbnai
 
 ## Print your own clip
 
-- Click **Make sheets**, choose or drop a video and wait for its preview. Try an H.264 MP4 first. Keep the tab open and active.
+- Click **Print sheets**, choose or drop a video and wait for its preview. Try an H.264 MP4 first. Keep the tab open and active.
 - Pick 1–24 frames per second. More frames make smoother motion and require more paper. At 6 fps, 10 seconds gives 60 frames. Choose 2 columns for large drawings or 4 to fit more pictures. Select A4 or Letter. The row count follows the clip shape.
 - Check the estimated page count. **Generate print sheets** and **Download PDF**. Save a copy for later. You can also save the PDF locally in this browser.
-- Print upright, ideally at actual size. Use fit-to-page if the preview clips any black squares. Keep the layout QR, all four black squares and margins clear. Draw inside the frames.
+- Print upright, ideally at actual size. Use fit-to-page if the preview clips any black squares. Keep the QR code, four solid corner marks, hollow grid marks and margins clear. Draw inside the frames.
 - Limits per batch are 600 frames and 40 pages. For longer clips, trim them in your device's video editor first. Small batches work better on phones.
+
+## Precision sheets · FP3
+
+- Print at 300 dpi on A4 or Letter. Source quality still depends on the video. Frame numbers and elapsed seconds sit below each image, outside the crop.
+- Choose **Full color**, **Black & white**, or **Light tracing guide**. Tracing prints faint grayscale pictures. The scanner retains any visible guide under your drawing. Use full color to reproduce the original.
+- Four solid squares anchor the page. A hollow square at each grid intersection lets the scanner fit individual frames to local perspective. A 3-column, 5-row page has 24 hollow squares plus the four solid ones. Avoid drawing across them.
+- A readable QR code allows the app to correct quarter-turn rotations and restore page order. The grid count shows how many hollow marks were located. A missing mark may be estimated using its neighbors. Severe folds, glare or missing corners may still require a new photograph.
+- Under **Check grid**, orange dots mark detected intersections. Drag the **Crop preview** slider through each frame. Use **Crop inside each frame** to trim thin borders or choose **Full frame** to keep the edges. Trim applies to all pages. Confirm the grid before export.
+- Existing FP2 sheets still use their four-corner layout automatically. They do not gain local correction. Use manual setup for sheets with an unreadable code or an older layout.
 
 ## Scan and rebuild
 
-1. Choose **Scan & rebuild**. On the hosted HTTPS site, expand **Open the scanner on your phone** to get a link QR. The QR printed on each sheet contains layout information for Framepress. It is read inside the app.
-2. Use **Take a photo** or add images or a PDF. Keep the paper upright and flat. Avoid glare and shadows. Include all four marks and fill most of the camera view. JPEG and PNG are the safest image choices.
+1. Choose **Scan & rebuild**. On the hosted HTTPS site, choose **Scan with your phone** to get a link QR. The QR printed on each sheet contains layout information for Framepress. It is read inside the app.
+2. Use **Take a photo** or add images or a PDF. Keep the paper upright and flat. Avoid glare and shadows. Include the full sheet and fill most of the camera view. JPEG and PNG are the safest image choices.
 3. Pages from this edition sort automatically. Add missing pages. Remove a bad page before replacing it. Clear the list before starting another project. If a batch stops on an invalid page, check which pages loaded and add only the remaining ones.
-4. Inspect each grid. To correct it, choose **Pick corners again**. Tap the centers of the black squares clockwise starting at top left, then top right, bottom right and bottom left. Confirm each grid.
+4. Inspect each grid. To correct it, choose **Pick corners again**. Tap the centers of the four solid outer squares clockwise starting at top left, then top right, bottom right and bottom left. Confirm each grid.
 5. Check the frame count and playback speed. Choose **Rebuild video** and download the MP4 before closing or refreshing the tab. The longer side is 720 pixels. The video has no audio. The browser must support H.264 encoding through WebCodecs. If a phone cannot export, copy the photos to a computer and rebuild in Chrome or Edge.
 
 ## Older pages

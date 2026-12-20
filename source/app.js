@@ -1,3 +1,4 @@
+import {geometry,printGuides,caption,upright,detect,mesh} from './registration.js'
 import {PDFDocument} from 'pdf-lib'
 import * as pdfjs from 'pdfjs-dist/build/pdf.mjs'
 import * as worker from 'pdfjs-dist/build/pdf.worker.mjs'
@@ -96,7 +97,7 @@ function layout(c,r,letter,ratio){
 function config(sample){
  const fps=number('fps'),c=number('cols',2,4),letter=+($('paper').value==='Letter'),ratio=sample?16/9:v.videoWidth/v.videoHeight
  check(ratio>=0.25&&ratio<=4,'Choose a video with a supported aspect ratio first.')
- const n=Math.ceil((sample?2:v.duration)*fps),r=Math.max(1,Math.min(10,Math.floor(((letter?1941:2121)-300)/((1354/c-20)/ratio+34))))
+ const n=Math.ceil((sample?2:v.duration)*fps),r=Math.max(1,Math.min(10,Math.floor(((letter?1941:2121)-422)/((1324/c-40)/ratio+60))))
  return {fps,c,r,n,letter,ratio,pages:Math.ceil(n/(c*r))}
 }
 function estimate(){
@@ -104,7 +105,7 @@ function estimate(){
  if(!v.videoWidth)return
  try{let {n,r,pages}=config(false);$('estimate').textContent=n+' frames · '+r+' rows · '+pages+' pages'}catch(e){say(e.message)}
 }
-for(let id of ['fps','cols','paper'])$(id).oninput=estimate
+for(let id of ['fps','cols','paper','look'])$(id).oninput=estimate
 pick('clip',([f])=>{if(!f)return;$('filename').textContent=f.name;invalidate();URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);v.hidden=false;say('Loading video…')})
 v.onloadeddata=()=>{say('');estimate()};v.onerror=()=>say('Cannot decode this clip. Try an H.264 MP4.')
 async function seek(time){
@@ -120,22 +121,26 @@ async function generate(sample){
  check(n>0&&n<=600&&pages<=40,'Use a shorter video or lower fps (600 frames, 40 pages maximum).')
  invalidate();v.pause()
  let cover;const doc=await PDFDocument.create(),id=crypto.getRandomValues(new Uint32Array(1))[0].toString(16)
- const {W,H,cell}=layout(c,r,letter,ratio),sheet=canvas(W,H),g=ctx(sheet)
+ const box=geometry(c,r,letter,ratio),{W,H,cell}=box
+ const scale=(letter?2550:2480)/W,sheet=canvas(Math.round(W*scale),letter?3300:3508),g=ctx(sheet)
+ g.scale(scale,sheet.height/H)
+ const look=$('look').value
  for(let p=0;p<pages;p++){
  g.fillStyle='white';g.fillRect(0,0,W,H);g.fillStyle='black'
- for(let x of [50,W-50])for(let y of [50,H-50])g.fillRect(x-24,y-24,48,48)
- g.font='bold 54px sans-serif';g.fillText('Framepress',100,93);g.font='29px sans-serif'
- g.fillText('Page '+(p+1)+' / '+pages+'    •    '+fps+' fps    •    '+id,100,146)
- const code=await QR.toCanvas(JSON.stringify(['FP2',id,p,n,c,r,fps,letter,+ratio.toFixed(5)]),{width:190,margin:3})
- g.drawImage(code,W-300,15)
+ printGuides(g,box,{p,n,c,r,fps,id,pages,letter})
+ const code=await QR.toCanvas(JSON.stringify(['FP3',id,p,n,c,r,fps,letter,+ratio.toFixed(5)]),{width:380,margin:4,errorCorrectionLevel:'M'})
+ g.drawImage(code,W-350,36,222,222)
  for(let j=0;j<c*r;j++){
  const i=p*c*r+j;if(i>=n)break
  const [x,y,w,h]=cell(j)
+ g.save()
+ if(look==='trace')g.globalAlpha=.30
+ if(look!=='color')g.filter='grayscale(1)'
  if(sample){
  g.fillStyle='#183e35';g.fillRect(x,y,w,h);g.fillStyle='#ffc15d';g.beginPath()
  g.arc(x+w*(.12+.76*i/n),y+h*(.2+.59*Math.abs(Math.cos(i/n*Math.PI*2))),h*.13,0,7);g.fill()
  }else{await seek(i/fps);g.drawImage(v,x,y,w,h)}
- g.fillStyle='black';g.font='18px sans-serif';g.fillText(String(i+1),x+w/2-10,y+h+21)
+ g.restore();caption(g,i,fps,[x,y,w,h])
  step(i+1,n,'Drawing frame')
  }
  if(!p){
@@ -184,6 +189,10 @@ function grid(page,pts){
  const [x,y]=pts[i],[a,b]=pts[(i+1)%4],[u,v]=pts[(i+2)%4]
  check((a-x)*(v-b)-(b-y)*(u-a)>50,'Pick four corners clockwise, beginning at top left.')
  }
+ if(page.tag==='FP3'){
+ const fit=mesh(page,pts,mapQuad)
+ return Array.from({length:page.size},(_,i)=>fit.frame(i))
+ }
  const map=mapQuad(pts),{c,r,old,letter,ratio}=page,{W,H,cell}=layout(c,r,letter,ratio)
  return Array.from({length:page.size},(_,i)=>{
  let [x,y,w,h]=cell(i)
@@ -199,20 +208,33 @@ function readCode(c){
  let qr=jsQR(im.data,im.width,im.height,{inversionAttempts:'dontInvert'})
  if(qr)try{
  let [tag,id,p,n,cx,r,fps,letter,ratio]=JSON.parse(qr.data)
- if(tag==='FP2'&&typeof id==='string'&&/^[0-9a-f]{1,8}$/.test(id)&&[p,n,cx,r,fps,letter].every(Number.isInteger)&&n>0&&n<=600&&cx>=2&&cx<=4&&r>=1&&r<=10&&fps>=1&&fps<=24&&[0,1].includes(letter)&&typeof ratio==='number'&&ratio>=.25&&ratio<=4&&p>=0&&p*cx*r<n)
- return {id,p,n,c:cx,r,fps,letter,ratio,size:Math.min(cx*r,n-p*cx*r)}
+ if(['FP2','FP3'].includes(tag)&&typeof id==='string'&&/^[0-9a-f]{1,8}$/.test(id)&&[p,n,cx,r,fps,letter].every(Number.isInteger)&&n>0&&n<=600&&cx>=2&&cx<=4&&r>=1&&r<=10&&fps>=1&&fps<=24&&[0,1].includes(letter)&&typeof ratio==='number'&&ratio>=.25&&ratio<=4&&p>=0&&p*cx*r<n)
+ return {tag,turn:Math.round(Math.atan2(qr.location.topRightCorner.y-qr.location.topLeftCorner.y,qr.location.topRightCorner.x-qr.location.topLeftCorner.x)*2/Math.PI),id,p,n,c:cx,r,fps,letter,ratio,size:Math.min(cx*r,n-p*cx*r)}
  }catch{}
  }
  throw Error('No readable Framepress layout code. Retake upright, or select manual setup and add again.')
 }
-for(let k of ['rate','count'])$(k).oninput=()=>invalidateMovie()
-function invalidateMovie(){url('movie');$('output').hidden=true;$('output').removeAttribute('src')}
+for(let k of ['rate','count','inset'])$(k).oninput=()=>invalidateMovie()
+function invalidateMovie(){
+ const video=$('output')
+ video.pause();video.hidden=true
+ if(video.hasAttribute('src')){video.removeAttribute('src');video.load()}
+ url('movie')
+}
 function render(){
- invalidateMovie();$('editor').hidden=true;current=null
+ invalidateMovie();$('editor').hidden=true;current=null;proofPixels=null;baseImage?.close();baseImage=null
  $('count').value=pages.reduce((s,p)=>s+p.size,0)||''
  const q=$('queue');q.replaceChildren()
+ const a=pages[0]
+ const missing=a&&!a.old?Array.from({length:Math.ceil(a.n/(a.c*a.r))},(_,i)=>i+1).filter(n=>!pages.some(p=>p.p+1===n)):[]
+ $('missing').textContent=missing.length?'Missing pages: '+missing.join(', '):''
  pages.forEach((p,i)=>{
  let row=document.createElement('div'),img=new Image();img.src=p.thumb;row.append(img,document.createTextNode('Page '+(p.p+1)+(p.points.length?' ✓':' · align')))
+ if(p.tag==='FP3'){
+ const note=document.createElement('small')
+ note.textContent=p.hits+' / '+(p.c+1)*(p.r+1)+' grid marks'+(p.turn?' · rotated':'')
+ row.append(note)
+ }
  function button(title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;row.append(b)}
  button('Check grid',busy(()=>edit(p)))
  if(p.old&&i)button('↑',()=>{pages.splice(i,1);pages.splice(i-1,0,p);pages.forEach((x,j)=>x.p=j);render()})
@@ -227,16 +249,16 @@ async function add(c){
  if(old){
  let columns=number('mc',1,10),r=number('mr',1,12)
  p={old,c:columns,r,size:columns*r,gx:number('gx',0,50)/100,gy:number('gy',0,50)/100,p:pages.length}
- }else {p=readCode(c)
+ }else {p=readCode(c);c=upright(c,p.turn)
  const saved=Array.from($('saved').options).find(o=>o.value.endsWith(' · '+p.id))
  if(saved)$('saved').value=saved.value
  }
  if(pages.length){
  let a=pages[0]
- check(['id','c','r','ratio','n','letter','gx','gy','fps'].every(k=>a[k]===p[k]),'Different project or layout. Clear pages before switching.')
+ check(['tag','id','c','r','ratio','n','letter','gx','gy','fps'].every(k=>a[k]===p[k]),'Different project or layout. Clear pages before switching.')
  check(!pages.some(x=>x.p===p.p),'Duplicate page '+(p.p+1)+' skipped. Remove it first to replace it.')
  }else if(!old)$('rate').value=p.fps
- p.points=old?[]:markers(c)
+ p.points=old?[]:p.tag==='FP3'?detect(c,p,mapQuad):markers(c)
  let thumb=canvas(110,Math.round(110*c.height/c.width));ctx(thumb).drawImage(c,0,0,thumb.width,thumb.height)
  p.thumb=thumb.toDataURL('image/jpeg');p.blob=await jpeg(c)
  pages.push(p);pages.sort((a,b)=>a.p-b.p);render()
@@ -266,30 +288,60 @@ async function load(files){
 for(let id of ['camera','files'])pick(id,busy(load))
 $('round').onclick=busy(async()=>{check(!pages.length,'Clear existing scans in Scan & rebuild before testing.');tab(true);$('mode').value='auto';await load([pdf])})
 $('clear').onclick=()=>{pages=[];render();say('')}
-let baseImage
+let baseImage,proofPixels
 async function edit(p){
  current=p;points=[...p.points];$('editor').hidden=false;baseImage?.close();baseImage=await createImageBitmap(p.blob)
- $('view').width=baseImage.width;$('view').height=baseImage.height;draw();$('editor').scrollIntoView({block:'center'})
+ proofPixels=null;$('scrub').max=p.size;$('scrub').value=1
+ $('view').width=baseImage.width;$('view').height=baseImage.height;draw();$('view').scrollIntoView({block:'center'})
 }
+function previewCrop(){
+ if(!current||points.length!==4)return
+ const i=Number($('scrub').value)-1,quad=grid(current,points)[i],out=$('detail')
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+ const ratio=current.ratio||Math.max(.25,Math.min(4,dist(quad[0],quad[1])/dist(quad[0],quad[3])))
+ out.width=Math.round(540*Math.min(1,ratio));out.height=Math.round(540/Math.max(1,ratio))
+ if(!proofPixels){
+ const c=canvas(baseImage.width,baseImage.height)
+ ctx(c).drawImage(baseImage,0,0);proofPixels=ctx(c).getImageData(0,0,c.width,c.height)
+ }
+ crop(proofPixels,quad,out)
+ $('number').textContent='Frame '+(current.p*current.r*current.c+i+1)+' · '+$('inset').value+'% trim'
+}
+$('scrub').oninput=previewCrop
+$('inset').addEventListener('input',previewCrop)
 function draw(){
  const g=ctx($('view'));g.drawImage(baseImage,0,0);g.fillStyle='#f34';g.strokeStyle='#00ef99';g.lineWidth=4
  for(let [x,y] of points)g.fillRect(x-10,y-10,20,20)
- $('save').disabled=true
+ $('proof').hidden=true;$('save').disabled=true
  $('hint').textContent='Page '+(current.p+1)+' · '+(points.length===4?'Check the green outlines.':'Tap '+['top left','top right','bottom right','bottom left'][points.length]+(current.old?' grid corner.':' marker center.'))
  if(points.length===4){
+ if(current.tag==='FP3'){
+ const fit=mesh(current,points,mapQuad)
+ g.fillStyle='#ffab00'
+ for(const [a,b] of fit.matches){g.beginPath();g.arc(a,b,6,0,7);g.fill()}
+ $('hint').textContent+=' Orange dots show detected grid marks.'
+ }
  for(let quad of grid(current,points)){g.beginPath();for(let [x,y] of quad)g.lineTo(x,y);g.closePath();g.stroke()}
- $('save').disabled=false
+ previewCrop();$('proof').hidden=false;$('save').disabled=false
  }
 }
 $('reset').onclick=()=>{points=[];draw()}
 $('view').onclick=busy(e=>{if(points.length===4)return;const b=e.target.getBoundingClientRect();points.push([(e.clientX-b.left)*baseImage.width/b.width,(e.clientY-b.top)*baseImage.height/b.height]);draw()})
-$('save').onclick=busy(async()=>{const n=$('count').value;current.points=points;render();$('count').value=n;let next=pages.find(p=>!p.points.length);if(next)await edit(next);else say('Grids confirmed.')})
+$('save').onclick=busy(async()=>{const n=$('count').value;current.points=points;if(current.tag==='FP3')current.hits=mesh(current,points,mapQuad).count;render();$('count').value=n;let next=pages.find(p=>!p.points.length);if(next)await edit(next);else say('Grids confirmed.')})
 function crop(source,quad,target){
  const {width:w,height:h}=target,im=ctx(target).createImageData(w,h),map=mapQuad(quad)
- const src=new Uint32Array(source.data.buffer),dst=new Uint32Array(im.data.buffer)
+ const src=source.data,dst=im.data,W=source.width,H=source.height,pad=Number($('inset').value)/100
+ // Bilinear resampling reduces pixel jitter when successive pages are photographed at different angles.
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
- const [a,b]=map((x+.5)/w,(y+.5)/h)
- dst[y*w+x]=src[Math.floor(b)*source.width+Math.floor(a)]
+ const [a,b]=map(pad+(x+.5)/w*(1-2*pad),pad+(y+.5)/h*(1-2*pad))
+ const u=Math.max(0,Math.min(W-1.001,a-.5)),v=Math.max(0,Math.min(H-1.001,b-.5))
+ const l=Math.floor(u),t=Math.floor(v),fu=u-l,fv=v-t
+ const idx=4*(t*W+l),out=4*(y*w+x)
+ for(let ch=0;ch<3;ch++){
+ const i=idx+ch,j=i+4*W
+ dst[out+ch]=(1-fv)*((1-fu)*src[i]+fu*src[i+4])+fv*((1-fu)*src[j]+fu*src[j+4])
+ }
+ dst[out+3]=255
  }
  ctx(target).putImageData(im,0,0)
 }

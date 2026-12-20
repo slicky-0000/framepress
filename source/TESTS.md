@@ -10,3 +10,7 @@ Tested in desktop Chromium over a local HTTP test server using the bundled index
 - At a viewport width of 375 CSS pixels, the tested scan view had no horizontal overflow.
 
 Still to check on your equipment: physical printing and camera capture, old custom layouts, browser-specific codecs, mobile memory limits, direct local-file use, and the final hosted URL. The test environment's browser policy blocked file URLs. Use HTTPS if needed.
+
+## FP3 scanner
+
+Run `node registration.test.mjs` inside source for layout and missing-mark tests. Browser checks covered 300 dpi A4, Letter tracing, the preview slider, saved PDFs after refresh, FP2 pages and manual alignment. Two synthetic JPEGs were warped with a sinusoidal displacement and perspective transform, rotated 90 and 180 degrees, and added in reverse order with one obscured corner and one obscured junction. Both registered without manual taps and produced a 21-frame 3.5-second H.264 file at 6 fps. These tests do not establish performance on physical prints.
