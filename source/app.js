@@ -18,25 +18,77 @@ function busy(fn){return async(...args)=>{
  finally{document.body.inert=false;$('progress').hidden=true}
 }}
 function step(n,total,label){Object.assign($('progress'),{hidden:false,value:n,max:total});say(label+' '+n+' / '+total)}
-function tab(scan){
- $('printing').hidden=scan;$('scanning').hidden=!scan
- $('make').classList.toggle('active',!scan);$('scan').classList.toggle('active',scan);say('');v.pause()
+function jump(id){
+ const target=$(id)
+ target.tabIndex=-1
+ target.focus({preventScroll:true})
+ target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
 }
+function tab(scan){
+ v.pause();say('')
+ jump(scan?'scanning':'printing')
+}
+$('help').onclick=$('guideLink').onclick=()=>$('guide').showModal()
+$('start').onclick=()=>tab(false)
+$('phone').onclick=()=>$('phoneDialog').showModal()
+let project
+function showSheet(entry){
+ project=entry;pdf=entry.pdf
+ url('pdf',pdf);$('openPdf').href=$('pdf').href
+ $('preview').src=entry.cover;$('info').textContent=entry.name
+ $('ready').hidden=false;$('round').hidden=false;$('store').hidden=false
+}
+function records(type,key){
+ return new Promise((resolve,reject)=>{
+ const req=indexedDB.open('framepress-projects',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('pdfs',{keyPath:'id'})
+ req.onerror=()=>reject(Error('Storage unavailable. Download the PDF instead.'))
+ req.onsuccess=()=>{
+ const db=req.result,tx=db.transaction('pdfs',type==='get'||type==='getAllKeys'?'readonly':'readwrite')
+ const op=tx.objectStore('pdfs')[type](key)
+ tx.oncomplete=()=>{db.close();resolve(op.result)}
+ tx.onabort=()=>{db.close();reject(Error('Could not access saved projects. Keep a downloaded PDF.'))}
+ }
+ })
+}
+async function listProjects(){
+ const keys=await records('getAllKeys')
+ $('saved').replaceChildren(...keys.reverse().map(k=>new Option(k.slice(14),k)))
+ $('library').hidden=!keys.length
+}
+listProjects().catch(()=>{})
+$('store').onclick=busy(async()=>{
+ await records('put',project);await listProjects()
+ $('saved').value=project.id;$('store').hidden=true;say('PDF saved in this browser.')
+})
+$('restore').onclick=busy(async()=>{
+ const item=await records('get',$('saved').value)
+ check(item,'Project unavailable. Refresh this tab.')
+ invalidate();showSheet(item);$('store').hidden=true;jump('ready')
+})
+$('forget').onclick=busy(async()=>{
+ const key=$('saved').value
+ if(!confirm('Remove “'+key.slice(14)+'” from this browser?'))return
+ await records('delete',key);await listProjects()
+ if(project?.id===key)$('store').hidden=false
+ say('Removed from saved projects.')
+})
 if(location.protocol==='https:'){
  $('phone').hidden=false
  QR.toCanvas($('phoneCode'),location.origin+location.pathname+'#scan',{width:220})
 }
-if(location.hash==='#scan')tab(true)
+if(location.hash==='#scan')window.addEventListener('load',()=>tab(true))
 $('make').onclick=()=>tab(false);$('scan').onclick=()=>tab(true)
 function pick(id,fn){
  const input=$(id),drop=input.parentNode
  input.onchange=()=>{fn([...input.files]);input.value=''}
- drop.ondragover=e=>e.preventDefault()
- drop.ondrop=e=>{e.preventDefault();fn([...e.dataTransfer.files])}
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')}
+ drop.ondragleave=()=>drop.classList.remove('drag')
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');fn([...e.dataTransfer.files])}
 }
 function url(id,blob){let a=$(id);URL.revokeObjectURL(a.href);a.hidden=!blob;if(blob)a.href=URL.createObjectURL(blob);else a.removeAttribute('href')}
 let pdf
-function invalidate(){pdf=null;url('pdf');$('round').hidden=true}
+function invalidate(){project=null;$('ready').hidden=true;pdf=null;url('pdf');$('round').hidden=true}
 function layout(c,r,letter,ratio){
  const W=1500,H=letter?1941:2121, dx=(W-146)/c,dy=(H-300)/r,w=Math.min(dx-20,(dy-34)*ratio),h=w/ratio
  return {W,H,cell:i=>[73+i%c*dx+(dx-w)/2,215+Math.floor(i/c)*dy+(dy-h)/2-10,w,h]}
@@ -53,7 +105,7 @@ function estimate(){
  try{let {n,r,pages}=config(false);$('estimate').textContent=n+' frames · '+r+' rows · '+pages+' pages'}catch(e){say(e.message)}
 }
 for(let id of ['fps','cols','paper'])$(id).oninput=estimate
-pick('clip',([f])=>{if(!f)return;invalidate();URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);v.hidden=false;say('Loading video…')})
+pick('clip',([f])=>{if(!f)return;$('filename').textContent=f.name;invalidate();URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);v.hidden=false;say('Loading video…')})
 v.onloadeddata=()=>{say('');estimate()};v.onerror=()=>say('Cannot decode this clip. Try an H.264 MP4.')
 async function seek(time){
  if(Math.abs(v.currentTime-time)<0.000001&&v.readyState>=2)return
@@ -67,7 +119,7 @@ async function generate(sample){
  const {fps,c,r,n,letter,ratio,pages}=config(sample)
  check(n>0&&n<=600&&pages<=40,'Use a shorter video or lower fps (600 frames, 40 pages maximum).')
  invalidate();v.pause()
- const doc=await PDFDocument.create(),id=crypto.getRandomValues(new Uint32Array(1))[0].toString(16)
+ let cover;const doc=await PDFDocument.create(),id=crypto.getRandomValues(new Uint32Array(1))[0].toString(16)
  const {W,H,cell}=layout(c,r,letter,ratio),sheet=canvas(W,H),g=ctx(sheet)
  for(let p=0;p<pages;p++){
  g.fillStyle='white';g.fillRect(0,0,W,H);g.fillStyle='black'
@@ -86,10 +138,17 @@ async function generate(sample){
  g.fillStyle='black';g.font='18px sans-serif';g.fillText(String(i+1),x+w/2-10,y+h+21)
  step(i+1,n,'Drawing frame')
  }
+ if(!p){
+ const thumbnail=canvas(640,Math.round(640*H/W))
+ ctx(thumbnail).drawImage(sheet,0,0,thumbnail.width,thumbnail.height)
+ cover=thumbnail.toDataURL('image/jpeg',.87)
+ }
  const img=await doc.embedJpg(await (await jpeg(sheet)).arrayBuffer()),width=letter?612:595.28,height=letter?792:841.89
  doc.addPage([width,height]).drawImage(img,{x:0,y:0,width,height});await pause()
  }
- pdf=new Blob([await doc.save()],{type:'application/pdf'});url('pdf',pdf);$('round').hidden=false
+ const name=(sample?'Sample':$('filename').textContent)+' · '+n+' frames · '+pages+(pages===1?' page':' pages')
+ showSheet({name,cover,id:Date.now()+' '+name+' · '+id,pdf:new Blob([await doc.save()],{type:'application/pdf'})})
+ $('ready').scrollIntoView({block:'nearest'})
  say(n+' frames on '+pages+(pages===1?' page. Download':' pages. Download')+ ' or test your PDF.')
 }
 $('generate').onclick=busy(()=>generate(false));$('demo').onclick=busy(()=>generate(true))
@@ -114,7 +173,7 @@ function markers(c){
  return corners.every(Boolean)?corners:[]
 }
 // Map a unit square into a photographed quadrilateral.
-function project([[a,b],[c,d],[e,f],[g,h]]){
+function mapQuad([[a,b],[c,d],[e,f],[g,h]]){
  const x=a-c+e-g,y=b-d+f-h,D=(c-e)*(h-f)-(g-e)*(d-f)
  check(Math.abs(D)>50,'Pick four distinct corners in clockwise order.')
  const u=(x*(h-f)-y*(g-e))/D,t=((c-e)*y-(d-f)*x)/D
@@ -125,7 +184,7 @@ function grid(page,pts){
  const [x,y]=pts[i],[a,b]=pts[(i+1)%4],[u,v]=pts[(i+2)%4]
  check((a-x)*(v-b)-(b-y)*(u-a)>50,'Pick four corners clockwise, beginning at top left.')
  }
- const map=project(pts),{c,r,old,letter,ratio}=page,{W,H,cell}=layout(c,r,letter,ratio)
+ const map=mapQuad(pts),{c,r,old,letter,ratio}=page,{W,H,cell}=layout(c,r,letter,ratio)
  return Array.from({length:page.size},(_,i)=>{
  let [x,y,w,h]=cell(i)
  if(old){x=i%c;y=Math.floor(i/c);w=1-page.gx;h=1-page.gy}
@@ -168,7 +227,10 @@ async function add(c){
  if(old){
  let columns=number('mc',1,10),r=number('mr',1,12)
  p={old,c:columns,r,size:columns*r,gx:number('gx',0,50)/100,gy:number('gy',0,50)/100,p:pages.length}
- }else p=readCode(c)
+ }else {p=readCode(c)
+ const saved=Array.from($('saved').options).find(o=>o.value.endsWith(' · '+p.id))
+ if(saved)$('saved').value=saved.value
+ }
  if(pages.length){
  let a=pages[0]
  check(['id','c','r','ratio','n','letter','gx','gy','fps'].every(k=>a[k]===p[k]),'Different project or layout. Clear pages before switching.')
@@ -223,7 +285,7 @@ $('reset').onclick=()=>{points=[];draw()}
 $('view').onclick=busy(e=>{if(points.length===4)return;const b=e.target.getBoundingClientRect();points.push([(e.clientX-b.left)*baseImage.width/b.width,(e.clientY-b.top)*baseImage.height/b.height]);draw()})
 $('save').onclick=busy(async()=>{const n=$('count').value;current.points=points;render();$('count').value=n;let next=pages.find(p=>!p.points.length);if(next)await edit(next);else say('Grids confirmed.')})
 function crop(source,quad,target){
- const {width:w,height:h}=target,im=ctx(target).createImageData(w,h),map=project(quad)
+ const {width:w,height:h}=target,im=ctx(target).createImageData(w,h),map=mapQuad(quad)
  const src=new Uint32Array(source.data.buffer),dst=new Uint32Array(im.data.buffer)
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
  const [a,b]=map((x+.5)/w,(y+.5)/h)
@@ -264,6 +326,10 @@ $('exportVideo').onclick=busy(async()=>{
  if(i===n)break
  }
  await enc.flush();mux.finalize()
- url('movie',new Blob([mux.target.buffer],{type:'video/mp4'}));$('output').src=$('movie').href;$('output').hidden=false;say(n+' frames ready. Save your MP4.')
+ url('movie',new Blob([mux.target.buffer],{type:'video/mp4'}));$('output').src=$('movie').href;$('output').hidden=false;$('movie').scrollIntoView({block:'nearest'});say(n+' frames ready. Save your MP4.')
  }finally{if(enc.state!=='closed')enc.close()}
 })
+$('author').onclick=$('credit').onclick=()=>{
+ $('portrait').src=$('author').querySelector('img').src
+ $('about').showModal()
+}

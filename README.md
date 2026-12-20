@@ -1,5 +1,7 @@
 # Framepress • Paper animation studio
 
+Created by **Josiah Uy**.
+
 Turn a short video into printable pages, draw on the frames, then scan them back into a silent MP4. The browser does all the processing. There is no Python server, FFmpeg installation, account, or terminal required to use this edition.
 
 [Make sheets](https://slicky-0000.github.io/framepress/) · [Open scanner](https://slicky-0000.github.io/framepress/#scan) · [Older pages](#older-pages) · [Publish on GitHub Pages](#publish-on-github-pages)
@@ -12,11 +14,15 @@ Turn a short video into printable pages, draw on the frames, then scan them back
 4. Click **Check grid**. The green outlines should enclose each picture. Click **Confirm grid**, then **Rebuild video**.
 5. Play the bouncing ball and click **Download MP4**. Download the PDF too if you want to test real paper.
 
+## Saved projects
+
+After generating a PDF, choose **Save on this device**. The PDF and its thumbnail stay in this browser on this device. Open it under **Saved projects** in Scan & rebuild. Adding a new-format scan selects a matching saved project when available. Choose **Open project** to see its original sheet, or **×** to remove the saved copy. Clearing site data can erase these copies. Download your PDFs for backup. The browser does not save your original clip, imported photos or video output.
+
 ## Print your own clip
 
 - Click **Make sheets**, choose or drop a video and wait for its preview. Try an H.264 MP4 first. Keep the tab open and active.
 - Pick 1–24 frames per second. More frames make smoother motion and require more paper. At 6 fps, 10 seconds gives 60 frames. Choose 2 columns for large drawings or 4 to fit more pictures. Select A4 or Letter. The row count follows the clip shape.
-- Check the estimated page count. **Generate print sheets** and **Download PDF**. Save a copy for later. The app keeps no server history.
+- Check the estimated page count. **Generate print sheets** and **Download PDF**. Save a copy for later. You can also save the PDF locally in this browser.
 - Print upright, ideally at actual size. Use fit-to-page if the preview clips any black squares. Keep the layout QR, all four black squares and margins clear. Draw inside the frames.
 - Limits per batch are 600 frames and 40 pages. For longer clips, trim them in your device's video editor first. Small batches work better on phones.
 
