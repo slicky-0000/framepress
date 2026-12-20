@@ -1,0 +1,19 @@
+{
+  "name": "framepress",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "keywords": [],
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "mp4-muxer": "^5.2.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38",
+    "qrcode": "^1.5.4"
+  },
+  "private": true
+}
