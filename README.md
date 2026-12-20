@@ -51,9 +51,7 @@ This is a standalone browser implementation. It cannot read a Python project dat
 3. Click **Commit changes** on the main branch. Open **Settings → Pages**. Under **Build and deployment** choose **Deploy from a branch**, select **main** and **/(root)**, then **Save**.
 4. Wait for Pages to finish, then open **Visit site**. Bookmark that address. Check the sample in a private window. For updates replace index.html in the same location and refresh after deployment.
 
-## Moving from Windows or Azure
 
-After testing your own files, stop the old Python server with Ctrl+C in its terminal. Back up the entire old Framepress folder, including hidden .data projects, PDFs and videos, before removing anything. This edition does not require uninstalling Python. Other programs might use it. Nothing in this package changes your Azure subscription or stops existing Azure charges.
 
 ## Maintenance
 
