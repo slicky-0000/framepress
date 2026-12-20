@@ -57,6 +57,23 @@
 <dialog id=guide><form method=dialog><button aria-label=Close>×</button></form><h2>How it works</h2>
 <ol><li>Choose a video or try the sample. Generate sheets and download your PDF.</li><li>Print the full page and draw inside the frames. Keep the QR code and all solid and hollow squares clear.</li><li>Photograph each page upright. Add your photos or PDF under Scan &amp; rebuild.</li><li>Check the green frame outlines, confirm each grid and rebuild. Save the silent MP4 before closing the tab.</li></ol>
 <p>Use recent Chrome or Edge. Only PDFs you explicitly save remain in this browser. Keep a separate copy of your work.</p></dialog>
-<dialog id=about><form method=dialog><button aria-label=Close>×</button></form><img id=portrait alt="Josiah Uy"><small>Created by</small><h2>Josiah Uy</h2><p>Framepress is a mixed-media animation studio for turning videos into paper, ink, and motion.</p><a class=btn href="https://github.com/slicky-0000/framepress" target=_blank rel=noopener>Framepress on GitHub ↗</a></dialog>
-<footer><button class=text id=credit>Created by Josiah Uy</button><button class=text id=guideLink>How it works</button> <span>Framepress · 1.3</span></footer></main>
+<dialog id=about aria-labelledby=creatorName aria-describedby=creatorNote closedby=any>
+<form method=dialog><button aria-label="Close creator profile"><svg viewBox="0 0 20 20" aria-hidden=true><path d="M5 5l10 10M15 5 5 15"/></svg></button></form>
+<div class=aurora aria-hidden=true>
+<svg viewBox="0 0 400 180" preserveAspectRatio="none">
+<defs>
+<linearGradient id=mist x2="0.25" y2="1"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".38" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".65"/></linearGradient>
+<linearGradient id=glow x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff"/></linearGradient>
+</defs>
+<path fill="url(#mist)" d="M-2 38C124 37 145 193 402 64V185H-2Z"/>
+<path fill="url(#mist)" d="M-2 120C186 180 254 -4 402 33V185H-2Z"/>
+<path fill="url(#glow)" d="M-2 73C115 153 200 57 402 126V180H-2Z"/>
+</svg></div>
+<img id=portrait alt="">
+<small>Created by</small>
+<h2 id=creatorName>Josiah Uy</h2>
+<p id=creatorNote>Framepress turns video into a hands-on animation project. Print the frames, draw on them, then scan them back into motion.</p>
+<a href="https://github.com/slicky-0000/framepress" target=_blank rel=noopener>Framepress on GitHub <svg viewBox="0 0 20 20" aria-hidden=true><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+</dialog>
+<footer><button class=text id=credit>Created by Josiah Uy</button><button class=text id=guideLink>How it works</button> <span>Framepress · 1.3.1</span></footer></main>
 <script>/*APP*/</script></html>

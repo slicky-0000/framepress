@@ -76,9 +76,7 @@ footer{justify-content:space-between;color:var(--sub);padding:22px 0;font-weight
 .author img{width:42px;height:42px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #d4cbbc}
 .author b{display:block;color:var(--ink);font-size:16px;letter-spacing:-.5px}
 .author:hover img{box-shadow:0 0 0 2px var(--red)}
-#about{text-align:center;max-width:min(92%,420px)}
-#about img{width:148px;display:block;border:7px solid white;margin:15px auto 28px;box-shadow:0 5px 18px #1e0d0926;transform:rotate(-5deg)}
-#about h2{font:54px/1 Instrument,serif}
+
 footer{flex-wrap:wrap}footer .text{font-size:14px}
 .printLook{display:block;margin-top:10px}.tip{padding:12px 15px;background:var(--soft);color:var(--sub);border-radius:9px;font-size:14px;margin-top:16px}.tip b,#missing{color:var(--red)}#queue small{margin:0;font-size:14px}#queue div{border-bottom:1px solid var(--line);padding-bottom:10px}
 #proof{background:var(--soft);border-radius:14px;margin:14px 0;padding:14px;text-align:center;font-size:14px}#detail{max-height:240px}#scrub{accent-color:var(--red);cursor:ew-resize;padding:0}#view{touch-action:manipulation}
@@ -204,3 +202,36 @@ aside{z-index:4}
  .heading h2{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Creator profile */
+html:has(#about[open]){overflow:hidden}
+#about{width:min(400px,calc(100% - 32px));max-width:none;max-height:90dvh;padding:66px 30px 32px;isolation:isolate;text-align:center;color:#1d1d1f;background:#fff;border:1px solid #ffffffaa;border-radius:32px;box-shadow:0 30px 90px #0c10263b,0 4px 16px #0c10260d;font-family:-apple-system,BlinkMacSystemFont,DM,sans-serif}
+#about::backdrop{background:#1718205c;backdrop-filter:blur(16px) saturate(.85)}
+.aurora{position:absolute;inset:0 0 auto;height:174px;z-index:-1;background:radial-gradient(ellipse 75% 115% at 4% 16%,#ffc898,transparent 80%),radial-gradient(ellipse 84% 112% at 95% 12%,#93c6ff,transparent 85%),linear-gradient(145deg,#ffa7ae,#cdbeff 60%,#c0e8ff)}
+.aurora svg{display:block;width:100%;height:100%;stroke:#ffffff80;stroke-width:.85}
+#about form{position:absolute;right:11px;top:11px}
+#about button{width:44px;height:44px;background:radial-gradient(circle,#ffffffbc 51%,transparent 53%);border:0;color:#272731}
+#about button:hover{background:radial-gradient(circle,#fff 51%,transparent 53%)}
+#about button svg{width:17px;height:17px;stroke-width:2.25}
+#portrait{display:block;width:116px;height:116px;margin:0 auto 19px;box-shadow:0 8px 22px #3034571a,0 1px 4px #29243412;border:4px solid white;border-radius:50%;background:white}
+#about small{font-size:14px;font-weight:550;color:#686870;letter-spacing:-.02em}
+#about h2{margin:2px 0 12px;font:700 36px/1.1 -apple-system,BlinkMacSystemFont,DM,sans-serif;letter-spacing:-.05em}
+#about p{margin:0 auto 24px;max-width:32ch;color:#585860;font-size:15px;line-height:1.5;letter-spacing:-.012em;text-wrap:pretty}
+#about a{display:inline-flex;align-items:center;gap:9px;border-radius:99px;background:#1d1d1f;color:white;min-height:46px;padding:10px 22px;font-size:14px;font-weight:600;letter-spacing:-.01em;transition:background .2s,transform .2s}
+#about a:hover{background:#363638}
+#about a:active{transform:scale(.97)}
+#about a svg{width:15px;height:15px}
+#about :focus-visible{outline:3px solid #0066cc;outline-offset:2px}
+@media(max-width:370px),(max-height:540px){
+ #about{padding:42px 18px 23px}
+ .aurora{height:120px}
+ #portrait{width:88px;height:88px;margin-bottom:12px}
+ #about h2{font-size:30px}
+ #about p{font-size:14px;margin-bottom:16px}
+}
+@media(min-width:540px) and (max-height:430px){
+ #about{width:500px;padding:32px 42px 30px 170px;text-align:left}
+ #portrait{position:absolute;left:29px;top:50%;transform:translateY(-50%);width:110px;height:110px}
+ .aurora{width:150px;height:100%;mask-image:linear-gradient(90deg,black,transparent)}
+ #about p{margin-left:0}
+}
